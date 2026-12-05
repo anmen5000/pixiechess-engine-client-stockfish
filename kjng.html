@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi"><head>
+<html lang="en"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SybilGod Engine Studio</title>
@@ -407,7 +407,7 @@
     <button class="btn b-blu" id="btnFlip">🔄 <span data-i="flip"></span> (<span id="myColTxt"></span>)</button>
     <button class="btn b-amb" id="btnImgs" data-it="imgsT">🖼️ <span id="imgCnt">0</span>/45</button>
     <button class="btn b-pur" id="btnCfg" data-it="cfgBtn">⚙️</button>
-    <button class="btn" id="btnLang" title="Switch VI / EN">🌐 EN</button>
+    <button class="btn" id="btnLang" title="Switch VI / EN">🌐 VI</button>
     <select class="btn scalesel" id="uiScale" data-it="uiScaleT">
       <option value="auto" data-i="uiAuto"></option><option value="0.6">60%</option><option value="0.7">70%</option><option value="0.8">80%</option><option value="0.9">90%</option><option value="1">100%</option><option value="1.1">110%</option><option value="1.25">125%</option><option value="1.4">140%</option>
     </select>
@@ -1633,8 +1633,9 @@ const SCAN_DATA = {"v":9,"seeds":[["P:w","AABhGLI/sj+0X8lv1k/lT/VP1k/Zb7Rfsj+CTx
   const FILES = ['a','b','c','d','e','f','g','h'], RANKS = ['8','7','6','5','4','3','2','1'];
 
   const $ = id => document.getElementById(id);
+  /* ===== PIXIE_DEFAULT_EN_V1 ===== */
   const S = {
-    lang:'vi', url:'http://localhost:4399', online:false,
+    lang:'en', userLang:'', url:'http://localhost:4399', online:false,
     pieces: DEFAULT_PIECES.map(p => ({...p, key:''})), imgs:{},
     mode:'setup', edited:false, myCol:'w', target:'opp', roleTab:'all', brush:null,
     board:[], turn:'w', ep:'-', hm:0, bTags:{km:'',vp:null,pgdead:'',djw:'',djb:'',xbw:'',xc:''},
@@ -2866,13 +2867,13 @@ const SCAN_DATA = {"v":9,"seeds":[["P:w","AABhGLI/sj+0X8lv1k/lT/VP1k/Zb7Rfsj+CTx
   }
 
   function saveCfgLS() {
-    try { localStorage.setItem(LS_CFG, JSON.stringify({ lang:S.lang, url:S.url, uiScale:S.uiScale, clkAuto:S.clkAuto !== false, keys:Object.fromEntries(S.pieces.filter(p=>p.key).map(p=>[p.id,p.key])) })); } catch(e) {}
+    try { localStorage.setItem(LS_CFG, JSON.stringify({ lang:S.lang, ...(S.userLang ? {userLang:S.userLang} : {}), url:S.url, uiScale:S.uiScale, clkAuto:S.clkAuto !== false, keys:Object.fromEntries(S.pieces.filter(p=>p.key).map(p=>[p.id,p.key])) })); } catch(e) {}
   }
   function loadCfgLS() {
     try {
       const c = JSON.parse(localStorage.getItem(LS_CFG) || 'null');
       if (c) {
-        if (c.lang === 'en' || c.lang === 'vi') S.lang = c.lang;
+        if (c.userLang === 'en' || c.userLang === 'vi') { S.lang = c.userLang; S.userLang = c.userLang; }
         if (c.url) S.url = c.url;
         if (c.clkAuto === false) S.clkAuto = false;
         if (c.uiScale) S.uiScale = String(c.uiScale);
@@ -3975,7 +3976,7 @@ const SCAN_DATA = {"v":9,"seeds":[["P:w","AABhGLI/sj+0X8lv1k/lT/VP1k/Zb7Rfsj+CTx
     $('btnCalc').onclick = calcMove;
     $('btnUndo').onclick = undo;
     $('btnSync').onclick = () => fetchBoardAndLegal(false, true);
-    $('btnLang').onclick = () => { S.lang = S.lang === 'vi' ? 'en' : 'vi'; saveCfgLS(); applyLang(); };
+    $('btnLang').onclick = () => { S.lang = S.lang === 'vi' ? 'en' : 'vi'; S.userLang = S.lang; saveCfgLS(); applyLang(); };
     $('serverPill').onclick = e => { e.stopPropagation(); togglePop('popSrv'); if ($('popSrv').classList.contains('open')) { srvFill(); srvCheck(); $('srvPort').focus(); $('srvPort').select(); } };
     $('btnSrvSave').onclick = () => srvApply($('srvHost').value, $('srvPort').value);
     $('btnSrvDef').onclick = () => srvApply('localhost', '4399');
@@ -4104,7 +4105,7 @@ const SCAN_DATA = {"v":9,"seeds":[["P:w","AABhGLI/sj+0X8lv1k/lT/VP1k/Zb7Rfsj+CTx
       fr.onload = () => {
         try {
           const d = JSON.parse(fr.result);
-          if (d.url) S.url = d.url; if (d.lang) S.lang = d.lang;
+          if (d.url) S.url = d.url; if (d.lang === 'en' || d.lang === 'vi') { S.lang = d.lang; S.userLang = d.lang; }
           if (d.keys) Object.entries(d.keys).forEach(([id,k]) => { const p = getDef(id); if (p) p.key = String(k).toUpperCase().slice(0,1); });
           if (Array.isArray(d.presets)) S.presets = d.presets;
           saveCfgLS(); localStorage.setItem(LS_PRE, JSON.stringify(S.presets));
